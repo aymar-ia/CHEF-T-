@@ -1,0 +1,18 @@
+{
+  "name": "Chef T — Poulet Mayo, Lomé",
+  "short_name": "Chef T",
+  "description": "Commandez le vrai poulet mayo à Lomé : livraison, à emporter ou sur place. Paiement mobile money.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0B0A",
+  "theme_color": "#0D0B0A",
+  "lang": "fr",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
