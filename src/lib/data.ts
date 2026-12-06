@@ -297,6 +297,7 @@ export const config = {
   phone: '+22892068004',
   phoneDisplay: '+228 92 06 80 04',
   whatsapp: 'https://wa.me/22892068004',
+  whatsappNumber: '22892068004',
   instagram: 'https://www.instagram.com/chef_t2280/',
   hours: [
     { days: 'Lundi – Samedi', value: '10h00 – 22h00' },

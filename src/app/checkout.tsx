@@ -9,6 +9,7 @@ import { Btn, Card, Divider, Empty, Field, H3, Muted, Notice, Page } from '@/com
 import { config, paymentLabels, zones } from '@/lib/data';
 import { fcfa, isPhoneValid, normalizePhone } from '@/lib/format';
 import { useStore, type PaymentMethod } from '@/lib/store';
+import { prepareWhatsAppSend, sendOrderToRestaurant } from '@/lib/whatsapp';
 import { colors, font, radius } from '@/lib/theme';
 
 const slots = ['Dès que possible', 'Dans 30 min', 'Dans 1 heure', 'Ce soir 19h00'];
@@ -70,6 +71,8 @@ export default function CheckoutScreen() {
 
     const normalized = normalizePhone(phone);
     const isCash = method === 'cash';
+    // Fenêtre ouverte pendant le clic : sinon le navigateur bloque l'envoi après l'attente.
+    const whatsappDraft = prepareWhatsAppSend();
 
     setPaying(true);
     if (!isCash) {
@@ -99,8 +102,9 @@ export default function CheckoutScreen() {
       paymentRef: isCash ? undefined : `${method.toUpperCase()}-${Math.floor(Math.random() * 900000 + 100000)}`,
     });
 
+    const envoi = sendOrderToRestaurant(whatsappDraft, order);
     setPaying(false);
-    router.replace(`/commande/${order.id}`);
+    router.replace(`/commande/${order.id}?envoi=${envoi}`);
   };
 
   return (

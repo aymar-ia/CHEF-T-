@@ -9,6 +9,7 @@ import { Btn, Card, Divider, Empty, H2, H3, Muted, Notice, Page, Pill } from '@/
 import { config, paymentLabels, statusSteps, zoneById } from '@/lib/data';
 import { dateOf, fcfa, timeOf } from '@/lib/format';
 import { useStore } from '@/lib/store';
+import { whatsappOrderUrl } from '@/lib/whatsapp';
 import { colors, font, radius } from '@/lib/theme';
 
 const modeLabel = {
@@ -18,7 +19,7 @@ const modeLabel = {
 } as const;
 
 export default function OrderScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, envoi } = useLocalSearchParams<{ id: string; envoi?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { orders, setStatus } = useStore();
@@ -43,8 +44,6 @@ export default function OrderScreen() {
   const currentIndex = statusSteps.findIndex((step) => step.id === order.status);
   const zone = zoneById(order.address?.zoneId);
   const closed = cancelled;
-
-  const message = `Bonjour Chef T, je suis ${order.customer.name} — commande ${order.code} (${fcfa(order.total)}).`;
 
   return (
     <Page>
@@ -72,6 +71,33 @@ export default function OrderScreen() {
         ) : (
           <Notice tone="red" icon="close-circle-outline" text="Cette commande a été annulée. Contactez-nous sur WhatsApp si besoin." />
         )}
+
+        {envoi === 'a_envoyer' ? (
+          <Card
+            style={{
+              borderColor: 'rgba(211,161,40,0.5)',
+              backgroundColor: 'rgba(211,161,40,0.08)',
+              gap: 10,
+            }}
+          >
+            <H3 style={{ fontSize: 14 }}>Dernière étape : transmettre à la cuisine</H3>
+            <Muted>
+              Votre commande est enregistrée. Envoyez le récapitulatif au restaurant sur WhatsApp pour qu'il soit
+              préparé tout de suite.
+            </Muted>
+            <Btn
+              label="Envoyer sur WhatsApp"
+              icon="logo-whatsapp"
+              variant="gold"
+              onPress={() => Linking.openURL(whatsappOrderUrl(order))}
+            />
+          </Card>
+        ) : envoi === 'ouvert' ? (
+          <Notice
+            icon="checkmark-circle-outline"
+            text="Le récapitulatif est ouvert dans WhatsApp : appuyez sur Envoyer dans la discussion pour que la cuisine le reçoive."
+          />
+        ) : null}
 
         {!closed ? (
           <Card style={{ gap: 0 }}>
@@ -214,10 +240,10 @@ export default function OrderScreen() {
 
         <View style={{ gap: 8 }}>
           <Btn
-            label="Écrire au restaurant sur WhatsApp"
+            label="Envoyer la commande sur WhatsApp"
             icon="logo-whatsapp"
-            variant="ghost"
-            onPress={() => Linking.openURL(`https://wa.me/22892068004?text=${encodeURIComponent(message)}`)}
+            variant="gold"
+            onPress={() => Linking.openURL(whatsappOrderUrl(order))}
           />
           <Btn label="Appeler" icon="call-outline" variant="ghost" onPress={() => Linking.openURL(`tel:${config.phone}`)} />
           <Btn label="Commander à nouveau" icon="repeat" variant="gold" onPress={() => router.push('/menu')} />
